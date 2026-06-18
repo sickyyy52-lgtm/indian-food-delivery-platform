@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Restaurants · Swadify</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+        .admin-shell {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        
+        .admin-sidebar,
+        .admin-content {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        
+        .admin-sidebar h2 {
+            margin: 0 0 20px;
+            font-size: 22px;
+        }
+        
+        .admin-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .admin-nav a {
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: #334155;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .admin-nav a.active {
+            background: #0f766e;
+            color: white;
+            border-color: #0f766e;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .admin-title {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+        }
+        
+        .admin-subtitle {
+            color: #64748b;
+            margin-top: 6px;
+        }
+        
+        .primary-btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 999px;
+            background: #0f766e;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        .restaurant-admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 18px;
+        }
+        
+        .restaurant-admin-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .restaurant-admin-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            background: #f8fafc;
+        }
+        
+        .restaurant-admin-body {
+            padding: 16px;
+        }
+        
+        .restaurant-admin-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        
+        .restaurant-admin-meta {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        
+        .restaurant-admin-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        
+        .outline-btn,
+        .danger-btn {
+            padding: 10px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 600;
+            background: white;
+        }
+        
+        .outline-btn {
+            border: 1px solid #0f766e;
+            color: #0f766e;
+        }
+        
+        .danger-btn {
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }
+        
+        .admin-form-box {
+            margin-bottom: 24px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            background: #f8fafc;
+        }
+        
+        .admin-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        
+        .admin-form-grid .full {
+            grid-column: 1 / -1;
+        }
+        
+        .admin-input,
+        .admin-textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dbe2ea;
+            border-radius: 14px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .admin-textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .admin-form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 1000px) {
+            .admin-shell {
+                grid-template-columns: 1fr;
+            }
+            .admin-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-root page-fade">
+        <header class="app-nav">
+            <div class="app-nav-left">
+                <div class="app-logo">SWA<span>DIFY</span></div>
+                <div class="app-nav-tag">Admin panel · ₹ INR</div>
+            </div>
+            <div class="app-nav-right">
+                <a href="/" class="app-link">🏠 Home</a>
+                <a href="/dashboard.html" class="app-link">User Dashboard</a>
+                <button class="app-link" id="logoutBtn" type="button">Log out</button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="admin-shell">
+                <aside class="admin-sidebar">
+                    <h2>Admin Panel</h2>
+                    <nav class="admin-nav">
+                        <a href="/admin.html">Overview</a>
+                        <a href="/admin-orders.html">Orders</a>
+                        <a href="/admin-restaurants.html" class="active">Restaurants</a>
+                        <a href="/admin-foods.html">Menu Items</a>
+                    </nav>
+                </aside>
+
+                <section class="admin-content">
+                    <div class="admin-header">
+                        <div>
+                            <h1 class="admin-title">Manage Restaurants</h1>
+                            <div class="admin-subtitle">Add, edit and delete restaurants.</div>
+                        </div>
+                        <button id="showAddRestaurantBtn" class="primary-btn">+ Add Restaurant</button>
+                    </div>
+
+                    <div id="restaurantFormBox" class="admin-form-box hidden">
+                        <h3 id="formTitle">Add Restaurant</h3>
+
+                        <div class="admin-form-grid">
+                            <input id="restaurantName" class="admin-input" type="text" placeholder="Restaurant name" />
+                            <input id="restaurantCuisine" class="admin-input" type="text" placeholder="Cuisine" />
+                            <input id="restaurantImage" class="admin-input" type="text" placeholder="Image URL" />
+                            <input id="restaurantRating" class="admin-input" type="number" step="0.1" placeholder="Rating" />
+                            <input id="restaurantDeliveryTime" class="admin-input" type="number" placeholder="Delivery time (mins)" />
+                            <input id="restaurantDeliveryFee" class="admin-input" type="number" placeholder="Delivery fee" />
+                            <textarea id="restaurantDescription" class="admin-textarea full" placeholder="Description"></textarea>
+                        </div>
+
+                        <div class="admin-form-actions">
+                            <button id="saveRestaurantBtn" class="primary-btn">Save</button>
+                            <button id="cancelRestaurantBtn" class="outline-btn">Cancel</button>
+                        </div>
+                    </div>
+
+                    <div id="restaurantsGrid" class="restaurant-admin-grid"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/admin-restaurants.js"></script>
+</body>
+
+</html>

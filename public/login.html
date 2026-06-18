@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Log in | Swadify</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+
+<body class="auth-page">
+    <div style="position: absolute; top: 20px; left: 20px; z-index: 100; display: flex; gap: 10px;">
+        <a href="/" class="app-link home-btn" style="background: white; padding: 8px 16px; border: 1px solid #e2e8f0;">← Back to Home</a>
+        <a href="/cart.html" class="app-link home-btn" style="background: white; padding: 8px 16px; border: 1px solid #e2e8f0;">🛒 View Cart</a>
+        <!-- ✅ CART LINK ADDED -->
+    </div>
+    <div class="auth-shell page-fade">
+        <section class="auth-hero">
+            <div class="brand-badge">
+                <span class="brand-badge-dot"></span>
+                <span class="brand-badge-text">Curated Indian food · ₹ INR only</span>
+            </div>
+            <div class="logo-mark">SWA<span>DIFY</span></div>
+            <h1 class="hero-heading">Welcome back, foodie.<br />Your cravings are waiting.</h1>
+            <p class="hero-subtitle">Pick up where you left off – recent orders, saved locations, and personalised recommendations across India.</p>
+            <div class="hero-highlights">
+                <div class="hero-chip"><span class="hero-chip-dot"></span> Track your orders live</div>
+                <div class="hero-chip"><span class="hero-chip-dot"></span> Exclusive offers & combos</div>
+                <div class="hero-chip"><span class="hero-chip-dot"></span> All prices in ₹ Indian Rupees</div>
+            </div>
+            <div class="hero-meta">
+                <div class="hero-stat"><span class="hero-stat-label">Returning users</span><span class="hero-stat-value">Trusted by 50K+ foodies</span></div>
+            </div>
+        </section>
+
+        <section class="auth-card">
+            <header>
+                <h2 class="auth-title">Log in to continue</h2>
+                <p class="auth-subtitle">Access your cart, favourites, and order history.</p>
+                <p class="auth-toggle">New to Swadify? <a href="/signup.html">Create an account</a></p>
+            </header>
+            <div id="loginMessage" class="message" style="display:none;"></div>
+            <form id="loginForm" class="auth-form" autocomplete="off">
+                <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" name="email" class="input" type="email" placeholder="you@example.com" required /></div>
+                <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" name="password" class="input" type="password" placeholder="Your password" required /></div>
+                <button type="submit" class="btn" id="loginBtn"><span>Log in</span></button>
+            </form>
+            <p class="auth-footer">Having trouble logging in? Make sure you are using the same email you used during signup.</p>
+        </section>
+    </div>
+    <script src="/js/auth.js"></script>
+</body>
+
+</html>

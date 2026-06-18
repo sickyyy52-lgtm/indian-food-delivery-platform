@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Orders · Swadify</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+        .admin-shell {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        
+        .admin-sidebar,
+        .admin-content {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, .04);
+        }
+        
+        .admin-sidebar h2 {
+            margin: 0 0 20px;
+            font-size: 22px;
+        }
+        
+        .admin-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .admin-nav a {
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: #334155;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .admin-nav a.active {
+            background: #0f766e;
+            color: white;
+            border-color: #0f766e;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .admin-title {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+        }
+        
+        .admin-subtitle {
+            color: #64748b;
+            margin-top: 6px;
+        }
+        
+        .filter-select {
+            padding: 10px 14px;
+            border: 1px solid #dbe2ea;
+            border-radius: 999px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .orders-list-admin {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .admin-order-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 18px;
+            background: #fff;
+        }
+        
+        .admin-order-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        
+        .admin-order-id {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+        
+        .admin-order-meta {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .admin-order-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        .badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .badge.confirmed {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+        
+        .badge.delivered {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .badge.cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        
+        .admin-order-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        
+        .admin-info-box {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 12px;
+        }
+        
+        .admin-info-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        
+        .admin-info-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0f172a;
+            word-break: break-word;
+        }
+        
+        .admin-items-list {
+            border-top: 1px solid #eef2f7;
+            padding-top: 14px;
+            margin-top: 12px;
+        }
+        
+        .admin-item-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .admin-order-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        
+        .status-select {
+            padding: 10px 14px;
+            border: 1px solid #dbe2ea;
+            border-radius: 999px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .update-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 999px;
+            background: #0f766e;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        .empty-admin {
+            text-align: center;
+            color: #64748b;
+            padding: 40px 20px;
+        }
+        
+        @media (max-width:1000px) {
+            .admin-shell {
+                grid-template-columns: 1fr;
+            }
+            .admin-order-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-root page-fade">
+        <header class="app-nav">
+            <div class="app-nav-left">
+                <div class="app-logo">SWA<span>DIFY</span></div>
+                <div class="app-nav-tag">Admin panel · ₹ INR</div>
+            </div>
+            <div class="app-nav-right">
+                <a href="/" class="app-link">🏠 Home</a>
+                <a href="/dashboard.html" class="app-link">User Dashboard</a>
+                <button class="app-link" id="logoutBtn" type="button">Log out</button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="admin-shell">
+                <aside class="admin-sidebar">
+                    <h2>Admin Panel</h2>
+                    <nav class="admin-nav">
+                        <a href="/admin.html">Overview</a>
+                        <a href="/admin-orders.html" class="active">Orders</a>
+                        <a href="/admin-restaurants.html">Restaurants</a>
+                        <a href="/admin-foods.html">Menu Items</a>
+                    </nav>
+                </aside>
+
+                <section class="admin-content">
+                    <div class="admin-header">
+                        <div>
+                            <h1 class="admin-title">Manage Orders</h1>
+                            <div class="admin-subtitle">View and update all customer orders.</div>
+                        </div>
+
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="CONFIRMED">Confirmed</option>
+                            <option value="PREPARING">Preparing</option>
+                            <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+                            <option value="DELIVERED">Delivered</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div id="adminOrdersContainer" class="orders-list-admin">
+                        <div class="empty-admin">Loading orders...</div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/toast.js"></script>
+    <script src="/js/admin-orders.js"></script>
+</body>
+
+</html>

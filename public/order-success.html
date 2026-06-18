@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Order Success · Swadify</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+        .success-shell {
+            max-width: 760px;
+            margin: 40px auto;
+        }
+        
+        .success-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 24px;
+            padding: 36px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        }
+        
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dcfce7;
+            color: #16a34a;
+            font-size: 34px;
+            font-weight: bold;
+        }
+        
+        .success-title {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 0 0 10px;
+            color: #0f172a;
+        }
+        
+        .success-text {
+            color: #64748b;
+            font-size: 16px;
+            margin-bottom: 28px;
+        }
+        
+        .success-details {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 20px;
+            text-align: left;
+            margin-bottom: 26px;
+        }
+        
+        .success-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+        
+        .success-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .success-label {
+            color: #64748b;
+        }
+        
+        .success-value {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .success-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .success-btn,
+        .success-btn-outline {
+            padding: 14px 22px;
+            border-radius: 999px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .success-btn {
+            background: #0f766e;
+            color: white;
+        }
+        
+        .success-btn-outline {
+            background: white;
+            color: #0f766e;
+            border: 1px solid #0f766e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-root page-fade">
+        <header class="app-nav">
+            <div class="app-nav-left">
+                <div class="app-logo">SWA<span>DIFY</span></div>
+                <div class="app-nav-tag">Indian food delivery · ₹ INR</div>
+            </div>
+            <div class="app-nav-right">
+                <a href="/" class="app-link home-btn">🏠 Home</a>
+                <a href="/products.html" class="app-link">Browse menu</a>
+                <a href="/dashboard.html" class="app-link" id="dashboardNavLink" style="display:none;">Dashboard</a>
+                <a href="/login.html" class="app-link" id="authLink">Log in</a>
+                <a href="/signup.html" class="app-cta-btn" id="signupLink">Sign up</a>
+                <button class="app-link" id="logoutBtn" type="button" style="display:none;">Log out</button>
+                <button class="cart-pill" id="cartSummary">Cart · 0 items · ₹0</button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="success-shell">
+                <div class="success-card">
+                    <div class="success-icon">✓</div>
+                    <h1 class="success-title">Order Placed Successfully!</h1>
+                    <p class="success-text">Your delicious food is being prepared and will be delivered soon.</p>
+
+                    <div class="success-details">
+                        <div class="success-row">
+                            <span class="success-label">Order ID</span>
+                            <span class="success-value" id="successOrderId">-</span>
+                        </div>
+                        <div class="success-row">
+                            <span class="success-label">Payment Method</span>
+                            <span class="success-value" id="successPaymentMethod">-</span>
+                        </div>
+                        <div class="success-row">
+                            <span class="success-label">Total Paid</span>
+                            <span class="success-value" id="successTotal">-</span>
+                        </div>
+                    </div>
+
+                    <div class="success-actions">
+                        <a href="/dashboard.html" class="success-btn">Go to Dashboard</a>
+                        <a href="/products.html" class="success-btn-outline">Order More Food</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/navbar.js"></script>
+    <script>
+        function formatINR(amount) {
+            const num = Number(amount) || 0;
+            return '₹' + num.toLocaleString('en-IN');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+
+            const orderId = params.get('orderId') || '-';
+            const total = params.get('total') || '0';
+            const paymentMethod = params.get('paymentMethod') || 'COD';
+
+            const orderIdEl = document.getElementById('successOrderId');
+            const totalEl = document.getElementById('successTotal');
+            const paymentEl = document.getElementById('successPaymentMethod');
+
+            if (orderIdEl) orderIdEl.textContent = '#' + orderId;
+            if (totalEl) totalEl.textContent = formatINR(total);
+            if (paymentEl) paymentEl.textContent = paymentMethod;
+        });
+    </script>
+</body>
+
+</html>

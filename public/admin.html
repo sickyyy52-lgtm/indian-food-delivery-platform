@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Dashboard · Swadify</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+        .admin-shell {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        
+        .admin-sidebar,
+        .admin-content {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        
+        .admin-sidebar h2 {
+            margin: 0 0 20px;
+            font-size: 22px;
+        }
+        
+        .admin-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .admin-nav a {
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: #334155;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .admin-nav a.active {
+            background: #0f766e;
+            color: white;
+            border-color: #0f766e;
+        }
+        
+        .admin-title {
+            margin: 0;
+            font-size: 30px;
+            font-weight: 800;
+        }
+        
+        .admin-subtitle {
+            color: #64748b;
+            margin-top: 6px;
+            margin-bottom: 24px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        
+        .stat-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 30px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        
+        .chart-card,
+        .admin-section {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 20px;
+            background: white;
+        }
+        
+        .section-title {
+            margin: 0 0 18px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .recent-orders {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        
+        .recent-order-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 16px;
+            background: #fff;
+        }
+        
+        .recent-order-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        
+        .recent-order-id {
+            font-weight: 700;
+            font-size: 17px;
+        }
+        
+        .recent-order-meta {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .recent-order-total {
+            font-weight: 700;
+            color: #0f766e;
+            margin-top: 8px;
+        }
+        
+        .empty-state {
+            color: #64748b;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        @media (max-width: 1000px) {
+            .admin-shell {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid,
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-root page-fade">
+        <header class="app-nav">
+            <div class="app-nav-left">
+                <div class="app-logo">SWA<span>DIFY</span></div>
+                <div class="app-nav-tag">Admin panel · ₹ INR</div>
+            </div>
+            <div class="app-nav-right">
+                <a href="/" class="app-link">🏠 Home</a>
+                <a href="/dashboard.html" class="app-link">User Dashboard</a>
+                <button class="app-link" id="logoutBtn" type="button">Log out</button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="admin-shell">
+                <aside class="admin-sidebar">
+                    <h2>Admin Panel</h2>
+                    <nav class="admin-nav">
+                        <a href="/admin.html" class="active">Overview</a>
+                        <a href="/admin-orders.html">Orders</a>
+                        <a href="/admin-restaurants.html">Restaurants</a>
+                        <a href="/admin-foods.html">Menu Items</a>
+                    </nav>
+                </aside>
+
+                <section class="admin-content">
+                    <h1 class="admin-title">Admin Overview</h1>
+                    <div class="admin-subtitle">Track platform performance and recent activity.</div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Users</div>
+                            <div class="stat-value" id="totalUsers">0</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Total Restaurants</div>
+                            <div class="stat-value" id="totalRestaurants">0</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Total Menu Items</div>
+                            <div class="stat-value" id="totalFoods">0</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Total Orders</div>
+                            <div class="stat-value" id="totalOrders">0</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Pending Orders</div>
+                            <div class="stat-value" id="pendingOrders">0</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Total Revenue</div>
+                            <div class="stat-value" id="totalRevenue">₹0</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-grid">
+                        <div class="chart-card">
+                            <h2 class="section-title">Orders by Status</h2>
+                            <canvas id="ordersStatusChart"></canvas>
+                        </div>
+
+                        <div class="chart-card">
+                            <h2 class="section-title">Platform Summary</h2>
+                            <canvas id="platformSummaryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="admin-section">
+                        <h2 class="section-title">Recent Orders</h2>
+                        <div id="recentOrders" class="recent-orders">
+                            <div class="empty-state">Loading recent orders...</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/toast.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Invoice · Swadify</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+        body {
+            background: #f8fafc;
+        }
+        
+        .invoice-shell {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+        
+        .invoice-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .invoice-btn,
+        .invoice-btn-outline {
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .invoice-btn {
+            border: none;
+            background: #0f766e;
+            color: white;
+        }
+        
+        .invoice-btn-outline {
+            border: 1px solid #0f766e;
+            background: white;
+            color: #0f766e;
+        }
+        
+        .invoice-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 24px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+        }
+        
+        .invoice-top {
+            padding: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .invoice-brand {
+            font-size: 30px;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        
+        .invoice-brand span {
+            color: #0f766e;
+        }
+        
+        .invoice-meta {
+            text-align: right;
+        }
+        
+        .invoice-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+        
+        .invoice-meta-line {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .invoice-body {
+            padding: 28px;
+        }
+        
+        .invoice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        
+        .invoice-box {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 18px;
+            background: #f8fafc;
+        }
+        
+        .invoice-box-title {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+        
+        .invoice-box-text {
+            color: #0f172a;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        
+        .invoice-table-wrap {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .invoice-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            text-align: left;
+            padding: 14px 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .invoice-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eef2f7;
+            color: #0f172a;
+            font-size: 14px;
+        }
+        
+        .invoice-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .invoice-summary {
+            margin-left: auto;
+            width: 100%;
+            max-width: 320px;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 18px;
+            background: #fff;
+        }
+        
+        .invoice-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+            color: #0f172a;
+        }
+        
+        .invoice-summary-row.total {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 20px;
+            font-weight: 900;
+        }
+        
+        .invoice-footer {
+            padding: 20px 28px 28px;
+            color: #64748b;
+            font-size: 13px;
+            text-align: center;
+            border-top: 1px solid #f1f5f9;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .invoice-actions {
+                display: none !important;
+            }
+            .invoice-shell {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            .invoice-card {
+                border: none;
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .invoice-top {
+                flex-direction: column;
+            }
+            .invoice-meta {
+                text-align: left;
+            }
+            .invoice-grid {
+                grid-template-columns: 1fr;
+            }
+            .invoice-table-wrap {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="invoice-shell">
+        <div class="invoice-actions">
+            <a href="/dashboard.html" class="invoice-btn-outline">← Back</a>
+            <button class="invoice-btn" onclick="window.print()">Download / Print Invoice</button>
+        </div>
+
+        <div class="invoice-card" id="invoiceCard">
+            <div class="invoice-top">
+                <div>
+                    <div class="invoice-brand">SWA<span>DIFY</span></div>
+                    <div class="invoice-meta-line">Indian food delivery · ₹ INR</div>
+                </div>
+
+                <div class="invoice-meta">
+                    <div class="invoice-title">Invoice</div>
+                    <div class="invoice-meta-line" id="invoiceOrderId">Order # -</div>
+                    <div class="invoice-meta-line" id="invoiceDate">Date -</div>
+                </div>
+            </div>
+
+            <div class="invoice-body">
+                <div class="invoice-grid">
+                    <div class="invoice-box">
+                        <div class="invoice-box-title">Billed To</div>
+                        <div class="invoice-box-text" id="invoiceCustomerInfo">Loading...</div>
+                    </div>
+
+                    <div class="invoice-box">
+                        <div class="invoice-box-title">Order Details</div>
+                        <div class="invoice-box-text" id="invoiceOrderInfo">Loading...</div>
+                    </div>
+                </div>
+
+                <div class="invoice-table-wrap">
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceItemsBody">
+                            <tr>
+                                <td colspan="4">Loading items...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="invoice-summary">
+                    <div class="invoice-summary-row">
+                        <span>Items Total</span>
+                        <span id="invoiceItemsTotal">₹0</span>
+                    </div>
+                    <div class="invoice-summary-row">
+                        <span>Delivery Fee</span>
+                        <span id="invoiceDeliveryFee">₹0</span>
+                    </div>
+                    <div class="invoice-summary-row">
+                        <span>Tax / Charges</span>
+                        <span id="invoiceTax">₹0</span>
+                    </div>
+                    <div class="invoice-summary-row total">
+                        <span>Total Paid</span>
+                        <span id="invoiceGrandTotal">₹0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-footer">
+                Thank you for ordering with Swadify. This invoice is generated digitally and does not require a signature.
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/invoice.js"></script>
+</body>
+
+</html>

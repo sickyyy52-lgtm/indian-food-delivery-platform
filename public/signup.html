@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Sign up | Swadify</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+
+<body class="auth-page">
+    <div style="position: absolute; top: 20px; left: 20px; z-index: 100; display: flex; gap: 10px;">
+        <a href="/" class="app-link home-btn" style="background: white; padding: 8px 16px; border: 1px solid #e2e8f0;">← Back to Home</a>
+        <a href="/cart.html" class="app-link home-btn" style="background: white; padding: 8px 16px; border: 1px solid #e2e8f0;">🛒 View Cart</a>
+        <!-- ✅ CART LINK ADDED -->
+    </div>
+    <div class="auth-shell page-fade">
+        <section class="auth-hero">
+            <div class="brand-badge">
+                <span class="brand-badge-dot"></span>
+                <span class="brand-badge-text">Delivering across India · ₹ INR only</span>
+            </div>
+            <div class="logo-mark">SWA<span>DIFY</span></div>
+            <h1 class="hero-heading">Fresh Indian flavours,<br />delivered in minutes.</h1>
+            <p class="hero-subtitle">Discover handpicked restaurants, curated thalis, and late‑night cravings – all delivered hot and fresh at your doorstep.</p>
+            <div class="hero-highlights">
+                <div class="hero-chip"><span class="hero-chip-dot"></span> Live order tracking</div>
+                <div class="hero-chip"><span class="hero-chip-dot"></span> UPI & cash on delivery</div>
+                <div class="hero-chip"><span class="hero-chip-dot"></span> Prices in ₹ Indian Rupees</div>
+            </div>
+            <div class="hero-meta">
+                <div class="hero-stat"><span class="hero-stat-label">Average delivery</span><span class="hero-stat-value">30–40 mins</span></div>
+                <div class="hero-stat"><span class="hero-stat-label">Popular in</span><span class="hero-stat-value">Mumbai · Delhi · Bengaluru</span></div>
+            </div>
+        </section>
+
+        <section class="auth-card">
+            <header>
+                <h2 class="auth-title">Create your account</h2>
+                <p class="auth-subtitle">Sign up to start ordering your favourite Indian food.</p>
+                <p class="auth-toggle">Already have an account? <a href="/login.html">Log in</a></p>
+            </header>
+            <div id="signupMessage" class="message" style="display:none;"></div>
+            <form id="signupForm" class="auth-form" autocomplete="off">
+                <div class="field"><label for="name">Full name</label><input id="name" name="name" class="input" type="text" placeholder="e.g. Aman Verma" required /></div>
+                <div class="field"><label for="email">Email address</label><input id="email" name="email" class="input" type="email" placeholder="you@example.com" required /></div>
+                <div class="field"><label for="phone">Mobile number</label><input id="phone" name="phone" class="input" type="tel" placeholder="10‑digit Indian number" required /></div>
+                <div class="field"><label for="address">Delivery address</label><textarea id="address" name="address" class="input" placeholder="Flat / House no., Street, Area, City, Pincode"></textarea></div>
+                <div class="field"><label for="password">Password</label><input id="password" name="password" class="input" type="password" placeholder="Minimum 6 characters" minlength="6" required /></div>
+                <button type="submit" class="btn" id="signupBtn"><span>Sign up & continue</span></button>
+            </form>
+            <p class="auth-footer">By continuing, you agree to receive order updates and notifications on your registered phone and email.</p>
+        </section>
+    </div>
+    <script src="/js/auth.js"></script>
+</body>
+
+</html>

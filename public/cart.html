@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your Cart · Swadify</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+        .cart-page {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 24px;
+            margin-top: 20px;
+            align-items: start;
+        }
+        
+        .cart-items-container,
+        .cart-summary,
+        .saved-items-section {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #e5e7eb;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, .04);
+        }
+        
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .cart-header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .cart-item {
+            display: flex;
+            gap: 16px;
+            padding: 18px 0;
+            border-bottom: 1px solid #eef2f7;
+            align-items: flex-start;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item-image {
+            width: 96px;
+            height: 96px;
+            min-width: 96px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            background: #f8fafc;
+        }
+        
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .cart-item-details {
+            flex: 1;
+        }
+        
+        .cart-item-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .cart-item-title {
+            margin: 0 0 4px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        
+        .cart-item-meta {
+            font-size: 14px;
+            color: #64748b;
+        }
+        
+        .cart-item-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f766e;
+            white-space: nowrap;
+        }
+        
+        .cart-item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            margin-top: 12px;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #dbe2ea;
+            border-radius: 999px;
+            padding: 4px 8px;
+            background: #fff;
+        }
+        
+        .quantity-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        .quantity-value {
+            min-width: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .item-action-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 0;
+        }
+        
+        .item-action-btn.remove:hover {
+            color: #dc2626;
+        }
+        
+        .cart-summary {
+            position: sticky;
+            top: 100px;
+        }
+        
+        .summary-title {
+            margin: 0 0 20px;
+            font-size: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            font-size: 16px;
+            color: #0f172a;
+        }
+        
+        .summary-row.total {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .coupon-section {
+            margin: 22px 0;
+            padding: 18px 0;
+            border-top: 1px dashed #dbe2ea;
+            border-bottom: 1px dashed #dbe2ea;
+        }
+        
+        .coupon-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .coupon-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #dbe2ea;
+            border-radius: 999px;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        .apply-coupon-btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 999px;
+            background: #0f766e;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 999px;
+            background: #0f766e;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        
+        .empty-cart {
+            padding: 40px 0 10px;
+        }
+        
+        .saved-items-section {
+            margin-top: 28px;
+        }
+        
+        .saved-items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        
+        .saved-items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        
+        .notification-wrap {
+            position: relative;
+        }
+        
+        .notification-bell {
+            position: relative;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 999px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -6px;
+            right: -4px;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+        
+        .notification-panel {
+            position: absolute;
+            top: 54px;
+            right: 0;
+            width: 320px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.12);
+            display: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+        
+        .notification-panel.show {
+            display: block;
+        }
+        
+        .notification-panel-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eef2f7;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .notification-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .notification-actions button {
+            border: none;
+            background: none;
+            color: #0f766e;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .notification-empty {
+            padding: 18px 16px;
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .notification-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        
+        .notification-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            background: white;
+        }
+        
+        .notification-item.unread {
+            background: #f8fafc;
+        }
+        
+        .notification-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+        
+        .notification-message {
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+        
+        .notification-time {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        
+        @media (max-width:900px) {
+            .cart-page {
+                grid-template-columns: 1fr;
+            }
+            .cart-summary {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-root page-fade">
+        <header class="app-nav">
+            <div class="app-nav-left">
+                <div class="app-logo">SWA<span>DIFY</span></div>
+                <div class="app-nav-tag">Indian food delivery · ₹ INR</div>
+            </div>
+            <div class="app-nav-right">
+                <a href="/" class="app-link home-btn">🏠 Home</a>
+                <a href="/products.html" class="app-link">Browse menu</a>
+                <a href="/dashboard.html" class="app-link" id="dashboardNavLink" style="display:none;">Dashboard</a>
+                <a href="/profile.html" class="app-link" id="profileNavLink" style="display:none;">Profile</a>
+                <a href="/support.html" class="app-link">Support</a>
+                <a href="/admin.html" class="app-link" id="adminNavLink" style="display:none;">Admin</a>
+                <a href="/login.html" class="app-link" id="authLink">Log in</a>
+                <a href="/signup.html" class="app-cta-btn" id="signupLink">Sign up</a>
+                <button class="app-link" id="logoutBtn" type="button" style="display:none;">Log out</button>
+
+                <div class="notification-wrap">
+                    <button class="notification-bell" id="notificationBell" type="button">
+                        🔔
+                        <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+                    </button>
+                    <div class="notification-panel" id="notificationPanel">
+                        <div class="notification-panel-header">
+                            <strong>Notifications</strong>
+                            <div class="notification-actions">
+                                <button id="markAllReadBtn" type="button">Mark all read</button>
+                                <button id="clearNotificationsBtn" type="button">Clear</button>
+                            </div>
+                        </div>
+                        <div class="notification-empty" id="notificationEmpty">No notifications yet.</div>
+                        <div class="notification-list" id="notificationList"></div>
+                    </div>
+                </div>
+
+                <button class="cart-pill" id="cartSummary">Cart · 0 items · ₹0</button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="cart-page">
+                <div class="cart-items-container">
+                    <div class="cart-header">
+                        <h2>Your Cart</h2>
+                        <span id="cartItemCount">0 items</span>
+                    </div>
+                    <div id="cartContent"></div>
+                </div>
+
+                <div class="cart-summary">
+                    <h3 class="summary-title">Order Summary</h3>
+                    <div class="summary-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+                    <div class="summary-row"><span>Delivery Fee</span><span id="deliveryFee">₹29</span></div>
+                    <div class="summary-row"><span>Tax (5%)</span><span id="tax">₹0</span></div>
+
+                    <div class="coupon-section">
+                        <div id="couponInputGroup" class="coupon-input-group">
+                            <input type="text" id="couponCode" class="coupon-input" placeholder="Enter coupon code" />
+                            <button id="applyCouponBtn" class="apply-coupon-btn">Apply</button>
+                        </div>
+                    </div>
+
+                    <div class="summary-row total"><span>Total</span><span id="totalAmount">₹0</span></div>
+                    <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+                </div>
+            </div>
+
+            <div class="saved-items-section" id="savedItemsSection" style="display:none;">
+                <div class="saved-items-header">
+                    <h3>Saved for Later</h3>
+                    <span id="savedItemsCount">0 items</span>
+                </div>
+                <div id="savedItemsGrid" class="saved-items-grid"></div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <div class="app-footer-top">
+                <div>
+                    <div class="app-footer-brand">Swadify</div>
+                    <div class="app-footer-text">
+                        Freshly curated Indian food from trusted local restaurants — delivered hot and fast to your doorstep.
+                    </div>
+                </div>
+                <div>
+                    <div class="app-footer-heading">Contact Us</div>
+                    <div class="app-footer-list">
+                        <div>📧 support@swadify.com</div>
+                        <div>📞 +91 98765 43210</div>
+                        <div>📍 Mumbai · Delhi · Bengaluru</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="app-footer-heading">Follow Us</div>
+                    <div class="app-footer-socials">
+                        <a href="#" aria-label="Instagram">📷</a>
+                        <a href="#" aria-label="Facebook">f</a>
+                        <a href="#" aria-label="Twitter">𝕏</a>
+                    </div>
+                    <div class="app-footer-text">
+                        Stay connected and discover trending dishes, offers and updates from Swadify.
+                    </div>
+                </div>
+            </div>
+            <div class="app-footer-bottom">© 2026 Swadify. All rights reserved.</div>
+        </footer>
+    </div>
+
+    <script src="/js/navbar.js"></script>
+    <script src="/js/toast.js"></script>
+    <script src="/js/notifications.js"></script>
+    <script src="/js/cart.js"></script>
+</body>
+
+</html>
