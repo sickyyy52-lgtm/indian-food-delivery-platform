@@ -15,6 +15,7 @@ const savedItemsRoutes = require('./routes/savedItemsRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const supportRoutes = require('./routes/supportRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
 
 const app = express();
 
@@ -35,7 +36,8 @@ app.use(
                     "'self'",
                     "'unsafe-inline'",
                     "'unsafe-eval'",
-                    "https://cdn.jsdelivr.net"
+                    "https://cdn.jsdelivr.net",
+                    "https://checkout.razorpay.com"
                 ],
                 styleSrc: [
                     "'self'",
@@ -48,7 +50,14 @@ app.use(
                 ],
                 connectSrc: [
                     "'self'",
-                    "http://localhost:5000"
+                    "http://localhost:5000",
+                    "https://api.razorpay.com",
+                    "https://checkout.razorpay.com"
+                ],
+                frameSrc: [
+                    "'self'",
+                    "https://api.razorpay.com",
+                    "https://checkout.razorpay.com"
                 ]
             }
         }
@@ -82,6 +91,7 @@ app.use('/api/saved-items', savedItemsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/support', supportRoutes);
+app.use('/api/payment', paymentRoutes);
 
 app.use('/api', (req, res) => {
     res.status(404).json({ message: 'API route not found' });

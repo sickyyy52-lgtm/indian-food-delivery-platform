@@ -4,6 +4,14 @@ const CART_KEY = 'swadify_cart';
 const SAVED_KEY = 'swadify_saved_items';
 const PLACEHOLDER_IMAGE = '/images/foods/default-food.jpg';
 
+function normalizeAmount(amount) {
+    return Number(((Number(amount) || 0) + Number.EPSILON).toFixed(2));
+}
+
+function calculateTaxAmount(subtotal) {
+    return normalizeAmount(Math.round(normalizeAmount(subtotal) * 0.05));
+}
+
 function getCart() {
     try {
         const cart = JSON.parse(localStorage.getItem(CART_KEY)) || { items: [] };
@@ -35,26 +43,90 @@ function getSafeImage(imageUrl) {
     if (!imageUrl || imageUrl === 'null' || imageUrl === 'undefined') {
         return PLACEHOLDER_IMAGE;
     }
+
     return imageUrl;
 }
 
-function calculateCartTotals(cart) {
-    const subtotal = cart.items.reduce((sum, item) => {
-        return sum + (Number(item.price) || 0) * (Number(item.quantity) || 1);
-    }, 0);
+function getStoredDeliveryFee(cart) {
+    if (!cart.items || !cart.items.length) {
+        return null;
+    }
 
-    const deliveryFee = cart.items.length > 0 ? 29 : 0;
-    const tax = Math.round(subtotal * 0.05);
-    const total = subtotal + deliveryFee + tax;
+    const firstItem = cart.items[0];
+    const candidate = firstItem.restaurant_delivery_fee ?? firstItem.delivery_fee;
 
-    return { subtotal, deliveryFee, tax, total };
+    if (candidate == null || candidate === '') {
+        return null;
+    }
+
+    return normalizeAmount(candidate);
 }
 
-function updateSummary() {
-    const cart = getCart();
-    const { subtotal, deliveryFee, tax, total } = calculateCartTotals(cart);
+function persistRestaurantDeliveryFee(cart, deliveryFee) {
+    const normalizedDeliveryFee = normalizeAmount(deliveryFee);
 
-    const itemCount = cart.items.reduce((sum, item) => {
+    cart.items = (cart.items || []).map((item) => ({
+        ...item,
+        restaurant_delivery_fee: normalizedDeliveryFee
+    }));
+
+    saveCart(cart);
+}
+
+async function resolveDeliveryFee(cart) {
+    if (!cart.items || !cart.items.length) {
+        return 0;
+    }
+
+    const storedDeliveryFee = getStoredDeliveryFee(cart);
+    if (storedDeliveryFee != null) {
+        return storedDeliveryFee;
+    }
+
+    const restaurantId = cart.items[0].restaurant_id;
+    if (!restaurantId) {
+        return 0;
+    }
+
+    try {
+        const res = await fetch(`/api/restaurants/${encodeURIComponent(restaurantId)}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.restaurant) {
+            throw new Error(data.message || data.error || 'Failed to load delivery fee');
+        }
+
+        const deliveryFee = normalizeAmount(data.restaurant.delivery_fee || 0);
+        persistRestaurantDeliveryFee(cart, deliveryFee);
+        return deliveryFee;
+    } catch (err) {
+        console.error('Failed to resolve cart delivery fee:', err);
+        return 0;
+    }
+}
+
+function calculateCartTotals(cart, deliveryFee) {
+    const subtotal = (cart.items || []).reduce((sum, item) => {
+        return normalizeAmount(
+            sum + (Number(item.price) || 0) * (Number(item.quantity) || 1)
+        );
+    }, 0);
+
+    const normalizedDeliveryFee = normalizeAmount(
+        cart.items && cart.items.length > 0 ? deliveryFee || 0 : 0
+    );
+    const tax = calculateTaxAmount(subtotal);
+    const total = normalizeAmount(subtotal + normalizedDeliveryFee + tax);
+
+    return { subtotal, deliveryFee: normalizedDeliveryFee, tax, total };
+}
+
+async function updateSummary() {
+    const cart = getCart();
+    const deliveryFee = await resolveDeliveryFee(cart);
+    const { subtotal, tax, total } = calculateCartTotals(cart, deliveryFee);
+
+    const itemCount = (cart.items || []).reduce((sum, item) => {
         return sum + (Number(item.quantity) || 1);
     }, 0);
 
@@ -68,7 +140,9 @@ function updateSummary() {
     if (deliveryFeeEl) deliveryFeeEl.textContent = `₹${deliveryFee}`;
     if (taxEl) taxEl.textContent = `₹${tax}`;
     if (totalAmountEl) totalAmountEl.textContent = `₹${total}`;
-    if (cartItemCountEl) cartItemCountEl.textContent = `${itemCount} item${itemCount !== 1 ? 's' : ''}`;
+    if (cartItemCountEl) {
+        cartItemCountEl.textContent = `${itemCount} item${itemCount !== 1 ? 's' : ''}`;
+    }
 }
 
 function renderCart() {
@@ -96,7 +170,7 @@ function renderCart() {
 
     let html = '';
 
-    cart.items.forEach(item => {
+    cart.items.forEach((item) => {
         const quantity = Number(item.quantity) || 1;
         const price = Number(item.price) || 0;
         const itemTotal = quantity * price;
@@ -162,7 +236,7 @@ function renderSavedItems() {
 
     let html = '';
 
-    saved.items.forEach(item => {
+    saved.items.forEach((item) => {
         const imageUrl = getSafeImage(item.image_url);
 
         html += `
@@ -192,7 +266,7 @@ function renderSavedItems() {
 
 function increaseQuantity(id) {
     const cart = getCart();
-    const item = cart.items.find(i => String(i.id) === String(id));
+    const item = cart.items.find((cartItem) => String(cartItem.id) === String(id));
 
     if (item) {
         item.quantity = (Number(item.quantity) || 1) + 1;
@@ -203,13 +277,13 @@ function increaseQuantity(id) {
 
 function decreaseQuantity(id) {
     const cart = getCart();
-    const item = cart.items.find(i => String(i.id) === String(id));
+    const item = cart.items.find((cartItem) => String(cartItem.id) === String(id));
 
     if (item) {
         item.quantity = (Number(item.quantity) || 1) - 1;
 
         if (item.quantity <= 0) {
-            cart.items = cart.items.filter(i => String(i.id) !== String(id));
+            cart.items = cart.items.filter((cartItem) => String(cartItem.id) !== String(id));
         }
 
         saveCart(cart);
@@ -219,7 +293,7 @@ function decreaseQuantity(id) {
 
 function removeItem(id) {
     const cart = getCart();
-    cart.items = cart.items.filter(i => String(i.id) !== String(id));
+    cart.items = cart.items.filter((item) => String(item.id) !== String(id));
     saveCart(cart);
     renderCart();
     showToast('Item removed from cart', 'info');
@@ -229,7 +303,7 @@ function saveForLater(id) {
     const cart = getCart();
     const saved = getSavedItems();
 
-    const index = cart.items.findIndex(i => String(i.id) === String(id));
+    const index = cart.items.findIndex((item) => String(item.id) === String(id));
     if (index === -1) return;
 
     saved.items.push(cart.items[index]);
@@ -247,11 +321,11 @@ function moveToCart(id) {
     const cart = getCart();
     const saved = getSavedItems();
 
-    const index = saved.items.findIndex(i => String(i.id) === String(id));
+    const index = saved.items.findIndex((item) => String(item.id) === String(id));
     if (index === -1) return;
 
     const item = saved.items[index];
-    const existing = cart.items.find(i => String(i.id) === String(id));
+    const existing = cart.items.find((cartItem) => String(cartItem.id) === String(id));
 
     if (existing) {
         existing.quantity = (Number(existing.quantity) || 1) + (Number(item.quantity) || 1);
@@ -271,7 +345,7 @@ function moveToCart(id) {
 
 function removeSavedItem(id) {
     const saved = getSavedItems();
-    saved.items = saved.items.filter(i => String(i.id) !== String(id));
+    saved.items = saved.items.filter((item) => String(item.id) !== String(id));
     saveSavedItems(saved);
     renderSavedItems();
     showToast('Saved item removed', 'info');

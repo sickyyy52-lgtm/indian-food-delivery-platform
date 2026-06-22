@@ -25,6 +25,7 @@ function getBadgeClass(status) {
     const s = String(status || '').toUpperCase();
 
     if (s === 'PENDING') return 'pending';
+    if (s === 'PAID') return 'delivered';
     if (s === 'CONFIRMED' || s === 'PREPARING' || s === 'OUT_FOR_DELIVERY') return 'confirmed';
     if (s === 'DELIVERED') return 'delivered';
     if (s === 'CANCELLED' || s === 'FAILED') return 'cancelled';

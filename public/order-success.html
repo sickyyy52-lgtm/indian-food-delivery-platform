@@ -62,6 +62,7 @@
             justify-content: space-between;
             margin-bottom: 12px;
             font-size: 15px;
+            gap: 16px;
         }
         
         .success-row:last-child {
@@ -75,6 +76,8 @@
         .success-value {
             font-weight: 700;
             color: #0f172a;
+            text-align: right;
+            word-break: break-word;
         }
         
         .success-actions {
@@ -144,10 +147,18 @@
                             <span class="success-label">Total Paid</span>
                             <span class="success-value" id="successTotal">-</span>
                         </div>
+                        <div class="success-row">
+                            <span class="success-label">Payment ID</span>
+                            <span class="success-value" id="successPaymentId">-</span>
+                        </div>
+                        <div class="success-row">
+                            <span class="success-label">Razorpay Order ID</span>
+                            <span class="success-value" id="successGatewayOrderId">-</span>
+                        </div>
                     </div>
 
                     <div class="success-actions">
-                        <a href="/dashboard.html" class="success-btn">Go to Dashboard</a>
+                        <a href="/dashboard.html" class="success-btn" id="viewOrderLink">View Order Details</a>
                         <a href="/products.html" class="success-btn-outline">Order More Food</a>
                     </div>
                 </div>
@@ -156,28 +167,7 @@
     </div>
 
     <script src="/js/navbar.js"></script>
-    <script>
-        function formatINR(amount) {
-            const num = Number(amount) || 0;
-            return '₹' + num.toLocaleString('en-IN');
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const params = new URLSearchParams(window.location.search);
-
-            const orderId = params.get('orderId') || '-';
-            const total = params.get('total') || '0';
-            const paymentMethod = params.get('paymentMethod') || 'COD';
-
-            const orderIdEl = document.getElementById('successOrderId');
-            const totalEl = document.getElementById('successTotal');
-            const paymentEl = document.getElementById('successPaymentMethod');
-
-            if (orderIdEl) orderIdEl.textContent = '#' + orderId;
-            if (totalEl) totalEl.textContent = formatINR(total);
-            if (paymentEl) paymentEl.textContent = paymentMethod;
-        });
-    </script>
+    <script src="/js/order-success.js"></script>
 </body>
 
 </html>

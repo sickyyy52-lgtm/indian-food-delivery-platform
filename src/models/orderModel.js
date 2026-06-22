@@ -1,138 +1,209 @@
 const pool = require('../config/db');
 const { findUserById } = require('./userModel');
 
+function normalizeAmount(amount) {
+    return Number(((Number(amount) || 0) + Number.EPSILON).toFixed(2));
+}
+
+function calculateTaxAmount(subtotal) {
+    return normalizeAmount(Math.round(normalizeAmount(subtotal) * 0.05));
+}
+
+async function buildOrderDraft(
+    userId,
+    items,
+    deliveryAddress,
+    paymentMethod = 'COD',
+    db = pool
+) {
+    if (!Array.isArray(items) || items.length === 0) {
+        throw new Error('Order must contain at least one item');
+    }
+
+    let address = deliveryAddress;
+    if (!address) {
+        const user = await findUserById(userId);
+        if (user && user.address) {
+            address = user.address;
+        }
+    }
+
+    const foodIds = items.map((item) => item.foodItemId).filter(Boolean);
+
+    if (!foodIds.length) {
+        throw new Error('Order must contain valid food items');
+    }
+
+    const placeholders = foodIds.map(() => '?').join(',');
+
+    const [foodRows] = await db.query(
+        `SELECT id, price, is_available, name, restaurant_id
+         FROM food_items
+         WHERE id IN (${placeholders})`,
+        foodIds
+    );
+
+    if (!foodRows.length) {
+        throw new Error('No food items found for given ids');
+    }
+
+    const foodById = {};
+    foodRows.forEach((row) => {
+        foodById[row.id] = row;
+    });
+
+    let restaurantId = null;
+    let itemsTotal = 0;
+    const orderItemsPayload = [];
+
+    for (const item of items) {
+        const food = foodById[item.foodItemId];
+
+        if (!food) {
+            throw new Error(`Food item ${item.foodItemId} not found`);
+        }
+
+        if (!food.is_available) {
+            throw new Error(`Food item "${food.name}" is not available`);
+        }
+
+        if (!restaurantId) {
+            restaurantId = food.restaurant_id || null;
+        } else if (restaurantId !== food.restaurant_id) {
+            throw new Error(
+                'All items in one order must be from the same restaurant'
+            );
+        }
+
+        const qty = Number(item.quantity) || 1;
+        if (qty <= 0) {
+            throw new Error(`Invalid quantity for food item ${item.foodItemId}`);
+        }
+
+        const unitPrice = Number(food.price);
+        const subtotal = normalizeAmount(unitPrice * qty);
+        itemsTotal = normalizeAmount(itemsTotal + subtotal);
+
+        orderItemsPayload.push({
+            food_item_id: food.id,
+            quantity: qty,
+            unit_price: normalizeAmount(unitPrice),
+            subtotal
+        });
+    }
+
+    let deliveryFee = 0;
+    if (restaurantId) {
+        const [rows] = await db.query(
+            'SELECT delivery_fee FROM restaurants WHERE id = ?',
+            [restaurantId]
+        );
+
+        if (rows.length && rows[0].delivery_fee != null) {
+            deliveryFee = normalizeAmount(rows[0].delivery_fee);
+        }
+    }
+
+    const tax = calculateTaxAmount(itemsTotal);
+    const totalAmount = normalizeAmount(itemsTotal + deliveryFee + tax);
+
+    return {
+        userId,
+        restaurantId,
+        deliveryAddress: address || null,
+        paymentMethod: paymentMethod || 'COD',
+        itemsTotal,
+        deliveryFee,
+        tax,
+        totalAmount,
+        orderItemsPayload
+    };
+}
+
 /**
  * Create order for a user.
  * - Validate items
  * - Ensure all items belong to ONE restaurant
  * - Calculate item total + delivery fee
  * - Insert order + order_items
- * - Add initial status "PENDING" to order_status_updates
+ * - Add initial status entry to order_status_updates
  */
 async function createOrderForUser(
     userId,
     items,
     deliveryAddress,
-    paymentMethod = 'COD'
+    paymentMethod = 'COD',
+    options = {}
 ) {
-    if (!Array.isArray(items) || items.length === 0) {
-        throw new Error('Order must contain at least one item');
-    }
-
     const conn = await pool.getConnection();
 
     try {
         await conn.beginTransaction();
 
-        let address = deliveryAddress;
-        if (!address) {
-            const user = await findUserById(userId);
-            if (user && user.address) {
-                address = user.address;
-            }
-        }
-
-        const foodIds = items.map((i) => i.foodItemId);
-        const placeholders = foodIds.map(() => '?').join(',');
-
-        const [foodRows] = await conn.query(
-            `SELECT id, price, is_available, name, restaurant_id
-             FROM food_items
-             WHERE id IN (${placeholders})`,
-            foodIds
+        const draft = await buildOrderDraft(
+            userId,
+            items,
+            deliveryAddress,
+            paymentMethod,
+            conn
         );
 
-        if (!foodRows.length) {
-            throw new Error('No food items found for given ids');
-        }
-
-        const foodById = {};
-        foodRows.forEach((row) => {
-            foodById[row.id] = row;
-        });
-
-        let restaurantId = null;
-        let itemsTotal = 0;
-        const orderItemsPayload = [];
-
-        for (const item of items) {
-            const food = foodById[item.foodItemId];
-
-            if (!food) {
-                throw new Error(`Food item ${item.foodItemId} not found`);
-            }
-
-            if (!food.is_available) {
-                throw new Error(`Food item "${food.name}" is not available`);
-            }
-
-            if (!restaurantId) {
-                restaurantId = food.restaurant_id || null;
-            } else if (restaurantId !== food.restaurant_id) {
-                throw new Error('All items in one order must be from the same restaurant');
-            }
-
-            const qty = Number(item.quantity) || 1;
-            const unitPrice = Number(food.price);
-            const subtotal = unitPrice * qty;
-            itemsTotal += subtotal;
-
-            orderItemsPayload.push({
-                food_item_id: food.id,
-                quantity: qty,
-                unit_price: unitPrice,
-                subtotal
-            });
-        }
-
-        let deliveryFee = 0;
-        if (restaurantId) {
-            const [rows] = await conn.query(
-                'SELECT delivery_fee FROM restaurants WHERE id = ?', [restaurantId]
-            );
-
-            if (rows.length && rows[0].delivery_fee != null) {
-                deliveryFee = Number(rows[0].delivery_fee);
-            }
-        }
-
-        const grandTotal = itemsTotal + deliveryFee;
+        const orderStatus = options.status || 'PENDING';
+        const paymentStatus = options.paymentStatus || 'PENDING';
+        const statusNote =
+            options.statusNote ||
+            (paymentStatus === 'PAID'
+                ? 'Payment received and order placed'
+                : 'Order placed');
 
         const [orderResult] = await conn.query(
             `INSERT INTO orders
              (user_id, restaurant_id, total_amount, status, payment_status,
               payment_method, delivery_fee, delivery_address)
-             VALUES (?, ?, ?, 'PENDING', 'PENDING', ?, ?, ?)`, [userId, restaurantId, grandTotal, paymentMethod || 'COD', deliveryFee, address || null]
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                userId,
+                draft.restaurantId,
+                draft.totalAmount,
+                orderStatus,
+                paymentStatus,
+                draft.paymentMethod,
+                draft.deliveryFee,
+                draft.deliveryAddress
+            ]
         );
 
         const orderId = orderResult.insertId;
 
-        const values = orderItemsPayload.map((oi) => [
+        const values = draft.orderItemsPayload.map((orderItem) => [
             orderId,
-            oi.food_item_id,
-            oi.quantity,
-            oi.unit_price,
-            oi.subtotal
+            orderItem.food_item_id,
+            orderItem.quantity,
+            orderItem.unit_price,
+            orderItem.subtotal
         ]);
 
         await conn.query(
             `INSERT INTO order_items
              (order_id, food_item_id, quantity, unit_price, subtotal)
-             VALUES ?`, [values]
+             VALUES ?`,
+            [values]
         );
 
         await conn.query(
             `INSERT INTO order_status_updates (order_id, status, note)
-             VALUES (?, 'PENDING', 'Order placed')`, [orderId]
+             VALUES (?, ?, ?)`,
+            [orderId, orderStatus, statusNote]
         );
 
         await conn.commit();
 
         return {
             orderId,
-            totalAmount: grandTotal,
-            itemsTotal,
-            deliveryFee
+            totalAmount: draft.totalAmount,
+            itemsTotal: draft.itemsTotal,
+            deliveryFee: draft.deliveryFee,
+            tax: draft.tax
         };
     } catch (err) {
         await conn.rollback();
@@ -389,6 +460,7 @@ async function getAllOrders() {
 }
 
 module.exports = {
+    buildOrderDraft,
     createOrderForUser,
     getOrdersForUser,
     getOrderForUserById,

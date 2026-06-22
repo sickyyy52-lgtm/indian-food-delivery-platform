@@ -12,7 +12,12 @@ exports.createOrder = async(req, res) => {
         const userId = req.user.id;
         const bodyItems = req.body.items;
         const deliveryAddress = req.body.deliveryAddress;
-        const paymentMethod = req.body.paymentMethod || 'COD';
+        const paymentMethod = String(req.body.paymentMethod || 'COD').toUpperCase();
+
+        console.log('[Order] create order request body:', {
+            userId,
+            body: req.body
+        });
 
         if (!Array.isArray(bodyItems) || bodyItems.length === 0) {
             return res
@@ -33,6 +38,13 @@ exports.createOrder = async(req, res) => {
                 .json({ status: 'fail', message: 'No valid items in order' });
         }
 
+        if (paymentMethod !== 'COD') {
+            return res.status(400).json({
+                status: 'fail',
+                message: 'Online payments must be completed through Razorpay checkout'
+            });
+        }
+
         const result = await createOrderForUser(
             userId,
             items,
@@ -40,12 +52,22 @@ exports.createOrder = async(req, res) => {
             paymentMethod
         );
 
+        console.log('[Order] create order calculated totals:', {
+            userId,
+            paymentMethod,
+            calculatedSubtotal: result.itemsTotal,
+            calculatedDeliveryFee: result.deliveryFee,
+            calculatedTax: result.tax,
+            calculatedFinalTotal: result.totalAmount
+        });
+
         res.status(201).json({
             status: 'success',
             orderId: result.orderId,
             total_amount: result.totalAmount,
             items_total: result.itemsTotal,
-            delivery_fee: result.deliveryFee
+            delivery_fee: result.deliveryFee,
+            tax: result.tax
         });
     } catch (err) {
         console.error('Create order error:', err);

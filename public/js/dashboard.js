@@ -24,6 +24,7 @@ function statusClass(status) {
     var s = String(status).toUpperCase();
 
     if (s === 'PENDING') return 'status-pending';
+    if (s === 'PAID') return 'status-delivered';
     if (s === 'CONFIRMED' || s === 'PREPARING' || s === 'OUT_FOR_DELIVERY') {
         return 'status-confirmed';
     }

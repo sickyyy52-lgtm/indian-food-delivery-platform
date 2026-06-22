@@ -1,6 +1,23 @@
 (function() {
     const CART_KEY = 'swadify_cart';
 
+    function loadSiteUi() {
+        if (typeof window.initializeSwadifySiteUi === 'function') {
+            window.initializeSwadifySiteUi();
+            return;
+        }
+
+        if (document.querySelector('script[data-swadify-site-ui]')) {
+            return;
+        }
+
+        const script = document.createElement('script');
+        script.src = '/js/site-ui.js';
+        script.defer = true;
+        script.dataset.swadifySiteUi = 'true';
+        document.head.appendChild(script);
+    }
+
     function formatINR(amount) {
         const num = Number(amount) || 0;
         return '₹' + num.toLocaleString('en-IN');
@@ -143,6 +160,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+        loadSiteUi();
         updateCartSummary();
         checkNavbarAuth();
     });
